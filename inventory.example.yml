@@ -1,0 +1,94 @@
+defaults:
+  # Global default SSH username
+  user: admin
+
+  # Global default SSH identity file (optional; comment out to use ssh-agent / ~/.ssh keys)
+  # key: ~/.ssh/id_ed25519
+
+  # Default SSH port
+  port: 22
+
+  # Default SSH options passed as -o <option>
+  ssh_options:
+    - "StrictHostKeyChecking=accept-new"
+    - "ConnectTimeout=5"
+
+  # Optional group ranking priority for search results (virtual groups always rank first, web groups last)
+  group_priority:
+    - mgmt
+
+# Optional virtual groups for bulk command execution
+virtual_groups:
+  all-switches:
+    alias: All Switches
+    groups:
+      - red
+      - blue
+  all-red:
+    alias: All Red
+    groups:
+      - red
+  all-blue:
+    alias: All Blue
+    groups:
+      - blue
+  vips:
+    alias: All VIPs
+    groups:
+      - mgmt
+    prefixes:
+      - MV-
+
+groups:
+  red:
+    # Optional group-level overrides:
+    # user: netadmin
+    # port: 22
+    hosts:
+      switch-01:
+        ip: 192.0.2.10
+        alias: spine1
+      switch-02:
+        ip: 192.0.2.11
+        alias: leaf1
+      switch-lab:
+        ip: 192.0.2.50
+        alias: lab-switch
+        user: netadmin            # Host-level user override
+        port: 2222                # Host-level port override
+        password: changeme        # Optional password for sshpass auto-login
+        key: ~/.ssh/custom_key    # Host-level identity key
+        ssh_options:
+          - "KexAlgorithms=+diffie-hellman-group1-sha1"
+
+  blue:
+    hosts:
+      switch-03:
+        ip: 198.51.100.10
+        alias: spine2
+      switch-04:
+        ip: 198.51.100.11
+        alias: leaf2
+
+  mgmt:
+    hosts:
+      MV-01:
+        ip: 203.0.113.10
+        alias: vip-1
+      IPG-01:
+        ip: 203.0.113.20
+        alias: gateway-1
+      web-app-01:
+        ip: 203.0.113.30
+        alias: app1
+
+  http:
+    hosts:
+      grafana:
+        ip: 203.0.113.40
+        alias: dash
+        url: http://203.0.113.40:3000/login
+      web-app-01:
+        ip: 203.0.113.30
+        alias: app1
+        url: https://203.0.113.30
